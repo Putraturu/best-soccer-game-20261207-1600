@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sunday Strikers</title>
+  <style>
+    :root {
+      --bg: #1a1f16;
+      --panel: #f4efe3;
+      --ink: #1f2a1a;
+      --accent: #d96b2b;
+      --pitch: #3f8f45;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(1200px 500px at 50% -10%, #556a3a 0%, transparent 70%),
+        linear-gradient(180deg, #2a3323 0%, var(--bg) 100%);
+      font-family: "Trebuchet MS", "Segoe UI", Verdana, sans-serif;
+      color: var(--panel);
+    }
+    .wrap {
+      width: min(1040px, 96vw);
+      padding: 14px 14px 10px;
+    }
+    .hud {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .title-block h1 {
+      margin: 0;
+      font-size: clamp(28px, 4vw, 42px);
+      line-height: 0.95;
+      letter-spacing: 1px;
+      color: #f7f2df;
+      text-transform: uppercase;
+      text-shadow: 0 3px 0 rgba(0,0,0,0.25);
+    }
+    .title-block p {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: #d9d3bf;
+      letter-spacing: 0.3px;
+    }
+    .scoreboard {
+      background: linear-gradient(180deg, #1a2a1a 0%, #101a10 100%);
+      color: #f6f2e4;
+      padding: 10px 20px 10px;
+      border-radius: 12px;
+      box-shadow: 0 8px 0 rgba(0,0,0,0.28), 0 0 0 2px #5a6a44;
+      min-width: 360px;
+      text-align: center;
+      border: 2px solid #d6cda8;
+    }
+    .score-line {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      font-weight: 800;
+      font-size: 26px;
+      letter-spacing: 1px;
+    }
+    .team-name {
+      font-size: 14px;
+      letter-spacing: 2px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      color: #fff;
+      min-width: 64px;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.4);
+    }
+    .team-name.home { background: #1f6fe5; box-shadow: inset 0 -3px 0 #124b9e; }
+    .team-name.away { background: #f06a28; box-shadow: inset 0 -3px 0 #b84512; }
+    .score-num {
+      font-size: 54px;
+      line-height: 0.9;
+      min-width: 44px;
+      font-variant-numeric: tabular-nums;
+      color: #f7f16a;
+      text-shadow: 0 2px 0 rgba(0,0,0,0.5);
+      font-family: "Trebuchet MS", "Arial Black", Impact, sans-serif;
+    }
+    .dash { color: #9aa08a; font-size: 34px; margin: 0 2px; }
+    .clock {
+      margin-top: 6px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #d6d9c8;
+      letter-spacing: 1.5px;
+    }
+    .clock span {
+      color: #7dff9a;
+      font-variant-numeric: tabular-nums;
+      font-size: 20px;
+      display: inline-block;
+      min-width: 58px;
+      text-shadow: 0 0 8px rgba(125,255,154,0.35);
+    }
+    .canvas-wrap {
+      position: relative;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.45), 0 0 0 4px #efe7cf, 0 0 0 8px #5a6a3a;
+      background: #2f6f35;
+      line-height: 0;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      cursor: crosshair;
+    }
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(26, 31, 20, 0.55);
+      backdrop-filter: blur(2px);
+    }
+    .overlay.show { display: flex; }
+    .card {
+      background: #fbf7ea;
+      color: var(--ink);
+      padding: 28px 36px 24px;
+      border-radius: 14px;
+      text-align: center;
+      box-shadow: 0 10px 0 rgba(0,0,0,0.2);
+      border: 3px solid #e6dcc0;
+      min-width: min(420px, 90vw);
+    }
+    .card .tag {
+      display: inline-block;
+      background: var(--accent);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      padding: 5px 12px;
+      border-radius: 20px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+    .card h2 {
+      margin: 0 0 6px;
+      font-size: 38px;
+      line-height: 1;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .card .final-score {
+      font-size: 28px;
+      font-weight: 800;
+      margin: 10px 0 6px;
+      letter-spacing: 1px;
+    }
+    .card .final-score .h { color: #1f6fe5; }
+    .card .final-score .a { color: #e05a1f; }
+    .card .sub {
+      margin: 0 0 18px;
+      color: #66614f;
+      font-size: 14px;
+    }
+    button {
+      appearance: none;
+      border: 0;
+      background: #2f7d3a;
+      color: #fff;
+      font: inherit;
+      font-weight: 800;
+      font-size: 16px;
+      padding: 12px 28px;
+      border-radius: 8px;
+      cursor: pointer;
+      letter-spacing: 0.5px;
+      box-shadow: 0 4px 0 #1f5a29;
+      transition: transform 0.06s, box-shadow 0.06s;
+    }
+    button:hover { background: #389147; }
+    button:active { transform: translateY(2px); box-shadow: 0 2px 0 #1f5a29; }
+    .help {
+      margin-top: 10px;
+      font-size: 13px;
+      color: #d8d2be;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .help kbd {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-bottom-width: 2px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 12px;
+      color: #fff5d6;
+    }
+    .legend { display: flex; gap: 14px; align-items: center; }
+    .dot {
+      display: inline-block;
+      width: 12px; height: 12px;
+      border-radius: 50%;
+      vertical-align: middle;
+      margin-right: 5px;
+      border: 2px solid rgba(255,255,255,0.5);
+    }
+    .dot.you { background: #1f6fe5; box-shadow: 0 0 0 2px #ffe76a; }
+    .dot.home { background: #1f6fe5; }
+    .dot.away { background: #f06a28; }
+    .goal-banner {
+      position: absolute;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px) scale(0.95);
+      background: #fff7d6;
+      color: #1f2a1a;
+      font-size: 34px;
+      font-weight: 900;
+      letter-spacing: 4px;
+      padding: 10px 32px;
+      border-radius: 12px;
+      box-shadow: 0 8px 0 rgba(0,0,0,0.2);
+      border: 3px solid #f0e2a8;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s, transform 0.18s;
+      text-transform: uppercase;
+      z-index: 5;
+    }
+    .goal-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0) scale(1);
+    }
+    .goal-flash {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 50%, rgba(255,252,220,0.95) 0%, rgba(255,235,120,0.55) 35%, rgba(255,255,255,0.0) 75%);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      mix-blend-mode: screen;
+    }
+    .goal-flash.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hud">
+      <div class="title-block">
+        <h1>Sunday Strikers</h1>
+        <p>A backyard derby with big dreams. First to shine before the whistle wins.</p>
+      </div>
+      <div class="scoreboard" aria-label="Scoreboard">
+        <div class="score-line">
+          <span class="team-name home">HOME</span>
+          <span class="score-num" id="scoreHome">0</span>
+          <span class="dash">-</span>
+          <span class="score-num" id="scoreAway">0</span>
+          <span class="team-name away">AWAY</span>
+        </div>
+        <div class="clock">MATCH CLOCK <span id="clock">00:00</span> / 01:30 (90s)</div>
+      </div>
+    </div>
+
+    <div class="canvas-wrap">
+      <canvas id="pitch" width="1280" height="480"></canvas>
+      <div class="goal-flash" id="goalFlash"></div>
+      <div class="goal-banner" id="goalBanner">GOAL!</div>
+      <div class="overlay" id="overlay">
+        <div class="card">
+          <div class="tag">Full Time</div>
+          <h2>Match Over</h2>
+          <div class="final-score">
+            <span class="h">HOME</span>
+            <span id="finalHome">0</span>
+            <span class="dash"> - </span>
+            <span id="finalAway">0</span>
+            <span class="a">AWAY</span>
+          </div>
+          <p class="sub" id="finalMessage">A hard-fought Sunday match.</p>
+          <button id="restartBtn" type="button">Play Again</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="help">
+      <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or <kbd>&larr;</kbd><kbd>&uarr;</kbd><kbd>&darr;</kbd><kbd>&rarr;</kbd> move &nbsp;&middot;&nbsp; <kbd>Space</kbd> shoot / pass &nbsp;&middot;&nbsp; <kbd>Mouse</kbd> aim + click to kick</div>
+      <div class="legend">
+        <span><span class="dot you"></span>You (captain)</span>
+        <span><span class="dot home"></span>Home</span>
+        <span><span class="dot away"></span>Away</span>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
