@@ -1,0 +1,18 @@
+[
+  {
+    "name": "01-cover.png",
+    "setup": "() => { window.game.reset(); window.game.setKickoffPause(999); window.game.setTime(0); window.game.placeBall(640,240,0,0); }"
+  },
+  {
+    "name": "02-matchplay.png",
+    "setup": "() => { window.game.reset(); window.game.setKickoffPause(0); window.game.score(1,0); window.game.setTime(38); window.game.placeBall(860,220,180,-40); window.game.placePlayer(4,800,235,1,-0.2); window.game.placePlayer(9,920,260,-1,-0.1); window.game.placePlayer(8,700,210,1,0.2); window.game.placePlayer(2,560,150,1,0.1); }"
+  },
+  {
+    "name": "03-scoreboard.png",
+    "setup": "() => { window.game.reset(); window.game.setKickoffPause(0); window.game.score(2,1); window.game.setTime(67); window.game.placeBall(640,300,-60,30); window.game.placePlayer(4,700,280, -1,0.2); window.game.placePlayer(9,760,320,-1,-0.3); window.game.placePlayer(7,520,200,1,0.1); }"
+  },
+  {
+    "name": "04-fulltime.png",
+    "setup": "() => { window.game.reset(); window.game.score(3,2); window.game.endMatch(); }"
+  }
+]
